@@ -45,14 +45,19 @@ bus hai node và chân riêng cho ESP32 điều khiển LED.
 - Hai transceiver SN65HVD230 tương thích logic 3.3 V, dây xoắn đôi.
 - USB cho từng board; không cấp 12 V ô tô vào ESP32.
 
-Đấu giống nhau trên cả hai board:
+Chân CAN **khác nhau theo firmware đang chạy trên board**:
 
-| ESP32 | Transceiver |
-|---|---|
-| 3V3 | VCC 3.3 V |
-| GND | GND |
-| GPIO18 (TX) | TXD / CTX |
-| GPIO19 (RX) | RXD / CRX |
+| Transceiver | ESP32 chạy Kan_sim (`sender` / `receiver`) | ESP32 LED (firmware `IoT-Device`) |
+|---|---|---|
+| VCC 3.3 V | 3V3 | 3V3 |
+| GND | GND | GND |
+| TXD / CTX | **GPIO18** | **GPIO21** |
+| RXD / CRX | **GPIO19** | **GPIO22** |
+
+> **Không** đấu GPIO18/19 trên ESP32 LED: ở board đó GPIO18 là buzzer và GPIO19 là
+> HUB75 B (xem `IoT-Device/docs/PINOUT.md`). Nếu transceiver phía LED cắm nhầm vào
+> 18/19, firmware LED (dùng 21/22) không thấy bus và TXD của transceiver bị kéo thấp,
+> giữ bus ở mức dominant: sender báo `TX_FAILED` liên tục và `BUS_OFF`.
 
 Nối CAN_H ↔ CAN_H, CAN_L ↔ CAN_L và chung GND giữa hai node.
 Mỗi đầu vật lý của bus có một điện trở 120 Ω giữa H/L. Kiểm tra điện trở
