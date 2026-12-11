@@ -69,8 +69,7 @@ python tools/acc_bridge.py --port COM7
 ```
 
 COM7 là ví dụ; chọn USB ESP32 thực, không chọn cổng Bluetooth. Đóng Serial
-Monitor trên cùng cổng. Board thứ hai có thể dùng firmware `receiver` kiểm tra
-CAN theo README. Firmware LED trong IoT-Device đã có decoder CAN; xem
+Monitor trên cùng cổng. Bên nhận là board LED: firmware trong IoT-Device đã có decoder CAN; xem
 `D:\SEP\IoT-Device\docs\CAN.md`, dùng TX GPIO21/RX GPIO22 ở phía LED.
 
 Bridge gửi trạng thái nguyên khối qua Serial ở 10 Hz: `FRAME <speed_x10> <flags>`.

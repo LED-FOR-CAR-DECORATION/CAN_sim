@@ -47,7 +47,7 @@ bus hai node và chân riêng cho ESP32 điều khiển LED.
 
 Chân CAN **khác nhau theo firmware đang chạy trên board**:
 
-| Transceiver | ESP32 chạy Kan_sim (`sender` / `receiver`) | ESP32 LED (firmware `IoT-Device`) |
+| Transceiver | ESP32 chạy Kan_sim (sender) | ESP32 LED (firmware `IoT-Device`) |
 |---|---|---|
 | VCC 3.3 V | 3V3 | 3V3 |
 | GND | GND | GND |
@@ -65,26 +65,19 @@ có sẵn trên module trước khi thêm; bus tắt nguồn thường đo kho�
 khi có đúng hai điện trở 120 Ω song song. Đặt transceiver ở chế độ hoạt động
 theo tài liệu module; không để standby.
 
-Cài PlatformIO CLI, sau đó:
+Cài PlatformIO CLI. Repo này **chỉ có sender**; bên nhận là board LED chạy firmware
+`IoT-Device` (nạp ở repo đó). Chạy đúng một lệnh (nạp sender rồi mở bộ điều khiển):
 
 ```powershell
-pio run -e sender
-pio run -e receiver
-pio run -e sender -t upload --upload-port COM10
-pio run -e receiver -t upload --upload-port COM8
-python -m pip install -r requirements.txt
-python tools/simulator.py --port COM10
+.\run.ps1 COM10
 ```
 
-Thay COM5/COM6 theo cổng thực tế. Mở terminal khác xem node nhận:
-
-```powershell
-pio device monitor --port COM6 --baud 115200
-```
+Đã nạp firmware rồi thì bỏ qua bước nạp: `.\run.ps1 COM10 -NoFlash`.
+Nếu PowerShell chặn script: `powershell -ExecutionPolicy Bypass -File .\run.ps1 COM10`.
 
 Không mở Serial Monitor và Python trên cùng COM. Có thể dùng Serial Monitor
 thay Python để nhập lệnh, đặt kết thúc dòng newline. Hai node chạy 500 kbit/s,
-CAN chuẩn 11 bit, DLC 8. Node nhận dùng NORMAL để ACK; LISTEN_ONLY không ACK.
+CAN chuẩn 11 bit, DLC 8. Board LED phải bật và chạy CAN để ACK; không có node ACK thì sender báo `TX_FAILED`.
 `TX_ACK` xác nhận truyền ở tầng CAN, không chứng minh ứng dụng nhận đã xử lý.
 `STATE` là trạng thái được đặt; không phải báo truyền thành công. Lỗi enqueue,
 TX_FAILED và BUS_OFF được in riêng; firmware tự bắt đầu phục hồi bus-off.
@@ -140,14 +133,14 @@ Lúc mới bật chưa có frame cũng là UNKNOWN.
 Repo `D:\SEP\IoT-Device` đã có CAN receiver trong `src/core/CarSignalService.cpp`
 và 5 slot Idle/Left/Right/Hazard/Reverse; tốc độ dùng cho buzzer. Phía LED dùng TX GPIO21, RX GPIO22;
 phía sender vẫn TX GPIO18, RX GPIO19. Xem `IoT-Device/docs/CAN.md` để đấu nối và nạp
-firmware LED. Environment receiver ở repo này chỉ kiểm tra bus, không điều khiển LED.
+firmware LED.
 
 ## Xác minh
 
 Unit test Python kiểm tra tổ hợp trạng thái, dừng/phanh độc lập, byte order,
-counter và đầu vào sai. Build cả hai environment để kiểm tra API TWAI.
-Test vật lý: chạy DEMO trên sender, đối chiếu STATE/RX ở receiver; tháo sender
-để kiểm tra STALE, tháo receiver để kiểm tra lỗi ACK. Không thể xác nhận dây,
+counter và đầu vào sai. Build `pio run -e sender` để kiểm tra API TWAI.
+Test vật lý: chạy DEMO trên sender, đối chiếu đèn/log trên board LED; tháo sender
+để kiểm tra STALE, tắt board LED để kiểm tra lỗi ACK. Không thể xác nhận dây,
 transceiver hoặc LED thực nếu chưa có phần cứng.
 
 Tham khảo API chính thức:

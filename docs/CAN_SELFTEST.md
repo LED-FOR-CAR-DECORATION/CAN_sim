@@ -30,7 +30,7 @@ chờ tối đa 500 ms. Sau bài test driver dừng, không tiếp tục phát.
 pio run -e sender -t upload --upload-port COM10
 ```
 
-Firmware sender/receiver loại file chẩn đoán khỏi build; bài test không thay đổi
+Firmware sender loại file chẩn đoán khỏi build; bài test không thay đổi
 giao thức xe 0x321 và không ghi cấu hình vào NVS.
 
 ## Đối chiếu ngày 01/11/2026
