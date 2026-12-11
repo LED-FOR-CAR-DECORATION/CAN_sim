@@ -4,10 +4,10 @@
 
 static VehicleState state;
 static bool ready = false;
-static uint32_t lastSend = 0, lastReceive = 0;
+static uint32_t lastSend = 0;
 static uint8_t counter = 0;
 static String input;
-static bool overflow = false, fresh = false;
+static bool overflow = false;
 static bool transmitting = true, streaming = false;
 static uint32_t lastStream = 0;
 // Dedicated CAN simulator board: avoid boot strapping pins for the transceiver.
@@ -86,16 +86,8 @@ void setup() {
     esp_err_t err = twai_driver_install(&general, &timing, &filter);
     if (err == ESP_OK) err = twai_start();
     ready = err == ESP_OK;
-    Serial.printf("KAN_SIM %s init=%s, 500 kbit/s TX=%d RX=%d\n",
-#ifdef KAN_RECEIVER
-                  "receiver",
-#else
-                  "sender",
-#endif
+    Serial.printf("KAN_SIM sender init=%s, 500 kbit/s TX=%d RX=%d\n",
                   esp_err_to_name(err), int(CAN_TX_PIN), int(CAN_RX_PIN));
-#ifdef KAN_RECEIVER
-    Serial.println("UNKNOWN: waiting for first valid vehicle frame");
-#endif
 }
 
 void loop() {
@@ -110,7 +102,6 @@ void loop() {
         Serial.printf("BUS restart=%s\n", esp_err_to_name(twai_start()));
     }
     if (alerts & TWAI_ALERT_TX_FAILED) Serial.println("ERR TX_FAILED");
-#ifndef KAN_RECEIVER
     // Bounded input and work per loop keep frame scheduling responsive.
     for (int n = 0; n < 80 && Serial.available(); ++n) {
         char c = Serial.read();
@@ -136,22 +127,8 @@ void loop() {
         esp_err_t err = twai_transmit(&frame, 0);
         if (err != ESP_OK) Serial.printf("ERR enqueue=%s\n", esp_err_to_name(err));
     }
-#endif
+    // Sender ignores bus traffic; drain RX so the driver queue never fills.
     twai_message_t frame;
-    for (int n = 0; n < 16 && twai_receive(&frame, 0) == ESP_OK; ++n) {
-#ifdef KAN_RECEIVER
-        if (!frame.extd && !frame.rtr && frame.identifier == SIGNAL_ID &&
-            frame.data_length_code == 8 && decode(frame.data, state)) {
-            lastReceive = millis(); fresh = true;
-            Serial.printf("RX counter=%u ", frame.data[4]); printState(state);
-        }
-#endif
-    }
-#ifdef KAN_RECEIVER
-    if (fresh && millis() - lastReceive > STALE_MS) {
-        fresh = false;
-        Serial.println("STALE: vehicle state UNKNOWN (not stopped); no valid frame for 500ms");
-    }
-#endif
+    for (int n = 0; n < 16 && twai_receive(&frame, 0) == ESP_OK; ++n) {}
     delay(1);
 }

@@ -8,7 +8,7 @@ vị trí hoặc màu dây vì các bản module có thể bố trí chân khác
 ## Cập nhật chân CAN Sim
 
 CAN Sim chuyển từ TX GPIO5 / RX GPIO4 sang **TX GPIO18 / RX GPIO19**
-để tránh dùng chân strapping GPIO5. Áp dụng cho cả `sender` và `receiver`
+để tránh dùng chân strapping GPIO5. Áp dụng cho sender
 của Kan_sim trên board riêng; phải nạp lại firmware trước khi dùng chân mới.
 ESP LED vẫn dùng TX GPIO21 / RX GPIO22. Không áp dụng GPIO18/19 cho ESP LED
 vì GPIO18 dành cho buzzer và GPIO19 dành cho panel HUB75.
@@ -62,11 +62,10 @@ GPIO19 ◄───────── CRX                         CRX ───�
 Mỗi module lấy 3V3 từ ESP32 cùng phía. Hai ESP32 có thể cấp nguồn bằng USB
 riêng; nối chung GND như sơ đồ. Không cần nối hai đường 3V3 với nhau.
 
-**(*) Chọn chân phía nhận theo firmware nạp trên ESP32 đó:**
+**(*) Phía nhận là ESP32 LED chạy firmware IoT-Device:**
 
 | Firmware phía nhận | TX → CTX | RX ← CRX |
 |---|---|---|
-| `Kan_sim`, environment `receiver` (kiểm tra bus) | GPIO18 | GPIO19 |
 | `IoT-Device` (điều khiển LED) | GPIO21 | GPIO22 |
 
 ESP32 LED không dùng GPIO4/5 cho CAN vì hai chân này dành cho HUB75.
